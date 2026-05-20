@@ -1,0 +1,53 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Catálogo</h1>
+    <span class="badge">{{ librosFiltrados().length }} productos</span>
+  </div>
+
+  <div class="filtros">
+    <input class="input-busqueda" type="text" placeholder="🔍 Buscar por título, autor o ISBN..."
+           [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    <select [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)">
+      <option value="">Todas las categorías</option>
+      <option *ngFor="let c of categorias" [value]="c">{{ c }}</option>
+    </select>
+    <select [ngModel]="filtroStock()" (ngModelChange)="filtroStock.set($event)">
+      <option value="todos">Todo el inventario</option>
+      <option value="disponible">En stock</option>
+      <option value="agotado">Agotados</option>
+      <option value="bajo">Stock bajo</option>
+    </select>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-num">{{ libros().length }}</span>
+      <span class="stat-label">Títulos</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">{{ totalStock() }}</span>
+      <span class="stat-label">Unidades totales</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">{{ librosAgotados() }}</span>
+      <span class="stat-label">Agotados</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">${{ valorInventario() | number:'1.0-0' }}</span>
+      <span class="stat-label">Valor inventario</span>
+    </div>
+  </div>
+
+  <div class="libros-grid">
+    <app-libro-card
+      *ngFor="let libro of librosFiltrados()"
+      [libro]="libro"
+      (eliminar)="eliminar($event)"
+      (vendido)="onVendido()">
+    </app-libro-card>
+  </div>
+
+  <div *ngIf="librosFiltrados().length === 0" class="empty-state">
+    <p>📭 No se encontraron productos</p>
+  </div>
+</div>

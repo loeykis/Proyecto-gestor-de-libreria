@@ -1,0 +1,57 @@
+<div class="libro-card" [class.sin-stock]="libro.stock === 0">
+  <div class="card-header">
+    <span class="categoria-badge">{{ libro.categoria }}</span>
+    <span class="stock-badge" [class.agotado]="libro.stock === 0" [class.bajo]="libro.stock > 0 && libro.stock <= 3">
+      {{ libro.stock === 0 ? '❌ Agotado' : libro.stock <= 3 ? '⚠️ Stock bajo' : '✅ En stock' }}
+    </span>
+  </div>
+
+  <div class="card-portada">
+    <img *ngIf="libro.portada; else sinPortada" [src]="libro.portada" [alt]="libro.titulo">
+    <ng-template #sinPortada>
+      <div class="portada-placeholder">📖</div>
+    </ng-template>
+  </div>
+
+  <div class="card-body">
+    <h3 class="libro-titulo">{{ libro.titulo }}</h3>
+    <p class="libro-autor">{{ libro.autor }}</p>
+    <p class="libro-editorial">{{ libro.editorial }} · {{ libro.anio }}</p>
+    <p class="libro-isbn">ISBN: {{ libro.isbn }}</p>
+    <p *ngIf="libro.descripcion" class="libro-desc">{{ libro.descripcion }}</p>
+    <div class="libro-precio-row">
+      <span class="libro-precio">${{ libro.precio | number:'1.2-2' }}</span>
+      <span class="libro-stock">Stock: {{ libro.stock }}</span>
+    </div>
+  </div>
+
+  <div class="card-actions">
+    <button class="btn-vender" [disabled]="libro.stock === 0" (click)="onVender()">
+      🛒 Vender
+    </button>
+    <a class="btn-edit" [routerLink]="['/editar', libro.id]">✏️</a>
+    <button class="btn-delete" (click)="eliminar.emit(libro.id!)">🗑️</button>
+  </div>
+</div>
+
+<!-- Modal venta -->
+<div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>🛒 Registrar Venta</h3>
+    <p><strong>{{ libro.titulo }}</strong></p>
+    <p class="modal-precio">Precio: ${{ libro.precio | number:'1.2-2' }}</p>
+    <div class="modal-cantidad">
+      <label>Cantidad:</label>
+      <div class="cantidad-control">
+        <button (click)="decrementar()">−</button>
+        <span>{{ cantidad }}</span>
+        <button (click)="incrementar()">+</button>
+      </div>
+    </div>
+    <p class="modal-total">Total: <strong>${{ (libro.precio * cantidad) | number:'1.2-2' }}</strong></p>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-confirmar" (click)="confirmarVenta()">Confirmar Venta</button>
+    </div>
+  </div>
+</div>
